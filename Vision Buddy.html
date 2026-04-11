@@ -8,105 +8,65 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
     <style>
         :root { 
-            --primary: #4a90e2; 
-            --bg: #f4f7f6; 
-            --card: #ffffff; 
-            --text-main: #2c3e50;
-            --text-sub: #7f8c8d;
-            --accent-green: #27ae60;
-            --accent-red: #e74c3c;
-            --accent-orange: #f39c12;
+            --primary: #4a90e2; --bg: #f4f7f6; --card: #ffffff; 
+            --text-main: #2c3e50; --text-sub: #7f8c8d;
+            --accent-green: #27ae60; --accent-red: #e74c3c;
+            --accent-orange: #f39c12; --accent-purple: #9b59b6;
         }
         
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background: var(--bg); 
-            color: var(--text-main);
-            margin: 0; 
-            padding: 20px 15px; 
-            display: flex;
-            justify-content: center;
+            background: var(--bg); color: var(--text-main);
+            padding: 15px; padding-bottom: 80px; 
         }
 
-        .wrapper { 
-            width: 100%; 
-            max-width: 450px; 
-        }
+        .wrapper { width: 100%; max-width: 500px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 20px; margin-top: 10px; }
+        .header h1 { font-size: 26px; color: var(--primary); margin-bottom: 10px; }
+        .status-badge { display: inline-block; padding: 10px 15px; border-radius: 20px; font-size: 13px; font-weight: bold; background: #e8ecef; color: var(--text-sub); width: 100%; }
 
-        /* Header & Status */
-        .header { text-align: center; margin-bottom: 25px; }
-        .header h1 { margin: 0 0 10px 0; font-size: 26px; color: var(--primary); }
-        .status-badge { 
-            display: inline-block; 
-            padding: 6px 15px; 
-            border-radius: 20px; 
-            font-size: 13px; 
-            font-weight: bold;
-            background: #e8ecef;
-            color: var(--text-sub);
-            transition: 0.3s;
-        }
+        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Thống kê (Lưới 2x2) */
-        .grid { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 15px; 
-            margin-bottom: 25px; 
-        }
-        .card { 
-            background: var(--card); 
-            padding: 20px 15px; 
-            border-radius: 16px; 
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04); 
-            transition: transform 0.2s;
-        }
-        .card:active { transform: scale(0.96); }
-        .card .icon { font-size: 24px; margin-bottom: 5px; }
-        .card h3 { font-size: 13px; color: var(--text-sub); margin: 0 0 8px 0; text-transform: uppercase; }
-        .card p { font-size: 28px; font-weight: 800; color: var(--primary); margin: 0; }
-
-        /* Khung Điều khiển chung */
-        .control-box { 
-            background: var(--card); 
-            padding: 20px; 
-            border-radius: 20px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04); 
-            margin-bottom: 20px; 
-        }
-        .control-box h2 { font-size: 16px; margin: 0 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .card { background: var(--card); padding: 15px 10px; border-radius: 16px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .card .icon { font-size: 26px; margin-bottom: 5px; }
+        .card h3 { font-size: 11px; color: var(--text-sub); margin-bottom: 5px; text-transform: uppercase; }
+        .card p { font-size: 24px; font-weight: 800; color: var(--primary); }
         
-        /* Form Inputs & Buttons */
-        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
-        input { 
-            flex: 1; 
-            padding: 12px; 
-            border: 2px solid #eee; 
-            border-radius: 10px; 
-            font-size: 15px; 
-            outline: none; 
-            transition: 0.3s; 
-        }
-        input:focus { border-color: var(--primary); }
+        #tilt { color: var(--accent-purple); } #lowlight { color: var(--accent-orange); } #posture { color: var(--accent-red); }
+
+        .control-box { background: var(--card); padding: 20px 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .control-box h2 { font-size: 16px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
         
-        button { 
-            background: var(--primary); 
-            color: white; 
-            border: none; 
-            padding: 12px 20px; 
-            border-radius: 10px; 
-            font-size: 15px; 
-            font-weight: bold; 
-            cursor: pointer; 
-            transition: 0.2s; 
-            width: 100%;
-        }
-        button:active { transform: scale(0.97); }
-        button.btn-test { background: var(--accent-orange); margin-bottom: 15px; }
-        button.btn-wifi { background: var(--text-main); }
+        .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .input-group label { font-size: 14px; font-weight: bold; color: var(--text-sub); }
+        .input-group .guide { color: #7f8c8d; font-size: 12px; line-height: 1.4; padding: 8px; background: #f8f9fa; border-radius: 8px; border-left: 3px solid var(--primary); }
+
+        input[type="text"], input[type="password"], input[type="number"], select { width: 100%; padding: 14px; border: 2px solid #eee; border-radius: 10px; font-size: 16px; outline: none; background: #fafafa; }
+        input:focus, select:focus { border-color: var(--primary); background: #fff; }
+        input[type="range"] { padding: 0; border: none; height: 35px; width: 100%; }
         
-        .toast { text-align: center; font-size: 13px; color: var(--accent-green); height: 15px; margin-top: 5px; }
+        .check-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+        .check-item { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text-main); background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #eee; cursor: pointer;}
+        .check-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; }
+
+        .btn-action { width: 100%; background: var(--primary); color: white; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .btn-action:active { transform: scale(0.98); }
+        .btn-test { background: var(--accent-orange); margin-bottom: 15px; }
+        .btn-ai { background: var(--accent-purple); }
+        .btn-wifi { background: var(--text-main); }
+        
+        .toast { text-align: center; font-size: 13px; color: var(--accent-green); height: 15px; margin-top: 5px; font-weight: bold;}
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0 15px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; }
+        .nav-item { background: none; border: none; color: var(--text-sub); font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .nav-icon { font-size: 22px; filter: grayscale(100%); opacity: 0.6; }
+        .nav-item.active .nav-icon { filter: grayscale(0%); opacity: 1; }
     </style>
 </head>
 <body>
@@ -116,157 +76,277 @@
             <div class="status-badge" id="status_badge">⚪ Đang kết nối máy chủ...</div>
         </div>
         
-        <div class="grid">
-            <div class="card">
-                <div class="icon">⚠️</div>
-                <h3>Sai tư thế</h3>
-                <p id="posture">0</p>
-            </div>
-            <div class="card">
-                <div class="icon">👀</div>
-                <h3>Nháy mắt</h3>
-                <p id="blink">0</p>
-            </div>
-            <div class="card">
-                <div class="icon">😫</div>
-                <h3>Dụi mắt</h3>
-                <p id="rubbing">0</p>
-            </div>
-            <div class="card">
-                <div class="icon">🥱</div>
-                <h3>Ngáp ngủ</h3>
-                <p id="yawn">0</p>
+        <div id="tab-home" class="tab-content active">
+            <div class="grid">
+                <div class="card"><div class="icon">⚠️</div><h3>Sai tư thế</h3><p id="posture">0</p></div>
+                <div class="card"><div class="icon">📐</div><h3>Nghiêng đầu</h3><p id="tilt">0</p></div>
+                <div class="card"><div class="icon">👀</div><h3>Nháy mắt</h3><p id="blink">0</p></div>
+                <div class="card"><div class="icon">💡</div><h3>Thiếu sáng</h3><p id="lowlight">0</p></div>
+                <div class="card"><div class="icon">😫</div><h3>Dụi mắt</h3><p id="rubbing">0</p></div>
+                <div class="card"><div class="icon">🤷</div><h3>Mất tập trung</h3><p id="distract">0</p></div>
+                <div class="card"><div class="icon">🥱</div><h3>Ngáp ngủ</h3><p id="yawn">0</p></div>
+                <div class="card"><div class="icon">🚶</div><h3>Vắng mặt</h3><p id="absence">0</p></div>
             </div>
         </div>
 
-        <div class="control-box">
-            <h2>⏱️ Quản lý Học tập</h2>
-            <button class="btn-test" onclick="testSpeaker()">🔊 TEST LOA ROBOT</button>
-            <div class="input-group">
-                <input type="number" id="minutes" placeholder="Nhập số phút..." value="25">
-                <button style="width: auto;" onclick="setTimer()">BẮT ĐẦU</button>
+        <div id="tab-settings" class="tab-content">
+            
+            <div class="control-box">
+                <h2>🎮 Đấu Trường Tiếng Anh</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button class="btn-action" style="background: var(--accent-green);" onclick="startQuiz()">▶️ BẬT GAME</button>
+                    <button class="btn-action" style="background: var(--accent-red);" onclick="stopQuiz()">⏹️ TẮT GAME</button>
+                </div>
+                <button class="btn-action" style="background: var(--primary);" onclick="updateVocab()">🌐 NẠP TỪ VỰNG MỚI (WIFI)</button>
+                <div class="guide" style="margin-top: 15px;"><b>Lưu ý:</b> Khi bấm "Nạp từ vựng", Robot sẽ kêu tiếng bíp, ngắt Camera và hiển thị <b>địa chỉ IP</b> lên màn hình TFT. Bạn dùng trình duyệt trên điện thoại truy cập vào địa chỉ IP đó để tải file <b>tuvung.txt</b> lên.</div>
+                <div class="toast" id="toast_game"></div>
             </div>
-            <div class="toast" id="toast_timer"></div>
-        </div>
 
-        <div class="control-box">
-            <h2>📶 Cài đặt WiFi cho Robot</h2>
-            <input type="text" id="wifi_ssid" placeholder="Tên WiFi (SSID)">
-            <input type="password" id="wifi_pass" placeholder="Mật khẩu WiFi" style="margin-top: 5px; margin-bottom: 15px; width: calc(100% - 28px);">
-            <button class="btn-wifi" onclick="setWifi()">CẬP NHẬT WIFI</button>
-            <div class="toast" id="toast_wifi"></div>
+            <div class="control-box">
+                <h2>⏱️ Quản lý Học tập</h2>
+                <button class="btn-action btn-test" onclick="testSpeaker()">🔊 TEST LOA ROBOT</button>
+                
+                <div class="input-group">
+                    <label for="volume">🔊 Âm lượng loa: <span id="vol_val" style="color: var(--primary);">15</span>/21</label>
+                    <input type="range" id="volume" min="0" max="21" value="15" onchange="setVolume(this.value)">
+                    <div class="guide"><b>Mẹo:</b> Mức 15 là vừa đủ nghe. Đừng để mức 21 quá lâu nếu loa nhỏ vì có thể gây rè.</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="brightness">💡 Độ sáng màn hình: <span id="bright_val" style="color: var(--primary);">100</span>%</label>
+                    <input type="range" id="brightness" min="0" max="255" value="255" onchange="setBrightness(this.value)">
+                </div>
+                <div class="input-group">
+                    <label for="minutes">⏳ Đặt thời gian học (Phút):</label>
+                    <input type="number" id="minutes" placeholder="Nhập số phút..." value="25">
+                    <button class="btn-action" onclick="setTimer()">BẮT ĐẦU ĐẾM GIỜ</button>
+                </div>
+                <div class="toast" id="toast_timer"></div>
+            </div>
+
+            <div class="control-box">
+                <h2>🔊 Bật/Tắt Loa Cảnh Báo</h2>
+                <div class="check-group">
+                    <label class="check-item"><input type="checkbox" id="aud_posture" onchange="setAudioConfig()" checked> ⚠️ Sai tư thế (Cúi thấp, Ngồi gần)</label>
+                    <label class="check-item"><input type="checkbox" id="aud_focus" onchange="setAudioConfig()" checked> 👀 Mất tập trung (Nghiêng, Quay mặt)</label>
+                    <label class="check-item"><input type="checkbox" id="aud_light" onchange="setAudioConfig()" checked> 💡 Cảnh báo thiếu sáng</label>
+                    <label class="check-item"><input type="checkbox" id="aud_absence" onchange="setAudioConfig()" checked> 🚶 Cảnh báo vắng mặt</label>
+                </div>
+                <small style="display:block; text-align:center; color: var(--accent-green); font-weight: bold; font-size: 12px;">✓ Hệ thống tự động lưu khi bạn tích chọn</small>
+                <div class="toast" id="toast_audio"></div>
+            </div>
+
+            <div class="control-box">
+                <h2>🧠 Tinh chỉnh AI & Cảm biến</h2>
+                
+                <div class="input-group">
+                    <label for="ai_pos_y">📉 Ngưỡng cúi thấp (Thẳng lưng): <span id="val_pos_y" style="color: var(--accent-red);">100</span> px</label>
+                    <input type="range" id="ai_pos_y" min="60" max="140" step="5" value="100" oninput="document.getElementById('val_pos_y').innerText=this.value">
+                    <div class="guide"><b>Mẹo:</b> Tọa độ Y càng lớn thì mặt càng phải cúi sâu máy mới kêu. Nếu bé ngồi thẳng mà máy đã báo, hãy <b>KÉO TĂNG</b> số này lên (VD: 110-120). Nếu bé cúi gằm mặt mà máy không kêu, hãy <b>KÉO GIẢM</b> xuống (VD: 80-90).</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="tof_dist">📏 Cảnh báo ngồi gần: <span id="val_dist" style="color: var(--accent-red);">350</span> mm</label>
+                    <input type="range" id="tof_dist" min="200" max="600" step="10" value="350" oninput="document.getElementById('val_dist').innerText=this.value">
+                    <div class="guide"><b>Mẹo:</b> Khoảng cách an toàn là 300-350mm. Nếu bé chúi mặt sát bàn mà robot không nhắc, hãy <b>KÉO TĂNG</b> số này lên để cảm biến bắt nhạy hơn từ xa.</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="ai_yaw">↔️ Độ nhạy quay mặt: <span id="val_yaw" style="color: var(--primary);">0.60</span></label>
+                   <input type="range" id="ai_yaw" min="0.45" max="0.90" step="0.01" value="0.60" oninput="document.getElementById('val_yaw').innerText=this.value">
+                    <div class="guide"><b>Mẹo:</b> Nếu bé mới hơi liếc ngang mà robot đã kêu mất tập trung, hãy <b>KÉO GIẢM</b> xuống (VD: 0.55). Nếu bé quay hẳn mặt đi mà robot không biết, hãy <b>KÉO TĂNG</b> lên (VD: 0.65).</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="ai_roll">📐 Độ nhạy nghiêng đầu: <span id="val_roll" style="color: var(--accent-purple);">0.95</span></label>
+                    <input type="range" id="ai_roll" min="0.85" max="1.10" step="0.01" value="0.95" oninput="document.getElementById('val_roll').innerText=this.value">
+                    <div class="guide"><b>Mẹo:</b> Ngược lại với quay mặt. Nếu bé hơi nghiêng mà robot đã nhắc, hãy <b>KÉO TĂNG</b> lên (VD: 1.00). Nếu bé ép sát tai vào vai mà robot vẫn chưa kêu, hãy <b>KÉO GIẢM</b> xuống (VD: 0.90).</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="ai_light">💡 Ngưỡng báo tối: <span id="val_light" style="color: var(--accent-orange);">80</span> Lux</label>
+                    <input type="range" id="ai_light" min="20" max="300" value="80" oninput="document.getElementById('val_light').innerText=this.value">
+                    <div class="guide"><b>Mẹo:</b> Chuẩn đọc sách là 150-300 Lux. Nếu phòng bình thường mà robot hay kêu "Thiếu sáng", hãy <b>KÉO GIẢM</b> số này xuống. Nếu phòng tối mà robot vẫn im lặng, hãy <b>KÉO TĂNG</b> số này lên.</div>
+                </div>
+
+                <button class="btn-action btn-ai" onclick="setAiConfig()">💾 LƯU CÀI ĐẶT AI</button>
+                <div class="toast" id="toast_ai"></div>
+            </div>
+
+            <div class="control-box">
+                <h2>📶 Quản lý Mạng WiFi (Tối đa 3 mạng)</h2>
+                <div style="font-size: 13px; color: var(--text-sub); margin-bottom: 12px; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #eee;">
+                    <b>Các mạng đang lưu trong Robot:</b><br>
+                    1. <span id="w0" style="color: var(--primary); font-weight:bold;">Trống</span><br>
+                    2. <span id="w1" style="color: var(--primary); font-weight:bold;">Trống</span><br>
+                    3. <span id="w2" style="color: var(--primary); font-weight:bold;">Trống</span>
+                </div>
+                <div class="input-group">
+                    <select id="wifi_slot">
+                        <option value="0">Lưu vào Khe số 1 (Mạng Chính/Ở nhà)</option>
+                        <option value="1">Lưu vào Khe số 2 (Mạng Dự phòng/Ở trường)</option>
+                        <option value="2">Lưu vào Khe số 3 (Mạng Dự phòng 3)</option>
+                    </select>
+                    <input type="text" id="wifi_ssid" placeholder="Tên WiFi (SSID) mới">
+                    <input type="password" id="wifi_pass" placeholder="Mật khẩu WiFi">
+                    
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-sub); font-weight: normal; margin-top: -5px; cursor: pointer;">
+                        <input type="checkbox" onclick="togglePassword()" style="width: 16px; height: 16px; cursor: pointer;"> Hiển thị mật khẩu
+                    </label>
+
+                    <button class="btn-action btn-wifi" onclick="setWifi()" style="margin-top: 5px;">LƯU WIFI VÀO ROBOT</button>
+                </div>
+                <div class="guide"><b>Mẹo:</b> Robot sẽ tự động dò kết nối theo thứ tự từ 1 đến 3 mỗi khi bật nguồn.</div>
+                <div class="toast" id="toast_wifi"></div>
+            </div>
         </div>
     </div>
 
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('home', this)">
+            <span class="nav-icon">🏠</span> Trang chủ
+        </button>
+        <button class="nav-item" onclick="switchTab('settings', this)">
+            <span class="nav-icon">⚙️</span> Cài đặt
+        </button>
+    </nav>
+
     <script>
-        // 1. CẤU HÌNH MQTT (HIVEMQ CLOUD)
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function togglePassword() {
+            let passInput = document.getElementById("wifi_pass");
+            if (passInput.type === "password") {
+                passInput.type = "text";
+            } else {
+                passInput.type = "password";
+            }
+        }
+
         const broker = "6c4be298786448adb4ec456c4834e726.s1.eu.hivemq.cloud";
-        const port = 8884; // Port Secure Websocket
+        const port = 8884;
         const clientId = "web_parent_" + Math.random().toString(16).substr(2, 8);
         const client = new Paho.MQTT.Client(broker, port, clientId);
-        
         let lastSeenTime = 0;
-        let onlineCheckTimer;
 
-        // THẦY ĐIỀN USERNAME ĐÃ TẠO TRÊN HIVEMQ VÀO ĐÂY
         const options = {
-            useSSL: true,
-            userName: "ngoctuyka", 
-            password: "Tu12345678@",
-            onSuccess: onConnect,
-            onFailure: function(e) { console.log("Lỗi kết nối MQTT:", e); }
+            useSSL: true, userName: "ngoctuyka", password: "Tu12345678@",
+            onSuccess: () => {
+                document.getElementById("status_badge").innerHTML = "🟡 Đang chờ tín hiệu...";
+                client.subscribe("robot_mat/data");
+                setInterval(() => {
+                    if (Date.now() - lastSeenTime > 15000 && lastSeenTime !== 0) {
+                        const badge = document.getElementById("status_badge");
+                        badge.innerHTML = "🔴 Robot Đang Tắt / Mất Mạng";
+                        badge.style.background = "#fadbd8"; badge.style.color = "var(--accent-red)";
+                    }
+                }, 5000);
+            }
         };
 
-        // 2. KHỞI CHẠY KHI MỞ TRANG
         window.onload = function() {
-            // Phục hồi dữ liệu cũ từ bộ nhớ điện thoại
-            if(localStorage.getItem('vision_buddy_data')) {
-                const savedData = JSON.parse(localStorage.getItem('vision_buddy_data'));
-                updateDashboard(savedData);
-            }
-            // Kết nối MQTT
+            if(localStorage.getItem('vision_buddy_data')) updateDashboard(JSON.parse(localStorage.getItem('vision_buddy_data')));
             client.connect(options);
-            client.onMessageArrived = onMessageArrived;
-        };
-
-        // 3. XỬ LÝ KHI KẾT NỐI MÁY CHỦ THÀNH CÔNG
-        function onConnect() {
-            document.getElementById("status_badge").innerHTML = "🟡 Đang chờ tín hiệu Robot...";
-            client.subscribe("robot_mat/data");
-
-            // Vòng lặp kiểm tra Robot Online (Mỗi 5 giây)
-            onlineCheckTimer = setInterval(() => {
-                if (Date.now() - lastSeenTime > 15000 && lastSeenTime !== 0) {
+            client.onMessageArrived = (message) => {
+                if (message.destinationName === "robot_mat/data") {
+                    const data = JSON.parse(message.payloadString);
+                    updateDashboard(data);
+                    localStorage.setItem('vision_buddy_data', JSON.stringify(data));
+                    lastSeenTime = Date.now();
                     const badge = document.getElementById("status_badge");
-                    badge.innerHTML = "🔴 Robot Đang Tắt / Mất Mạng";
-                    badge.style.background = "#fadbd8";
-                    badge.style.color = "var(--accent-red)";
+                    badge.innerHTML = "🟢 Robot Đang Hoạt Động";
+                    badge.style.background = "#d5f5e3"; badge.style.color = "var(--accent-green)";
                 }
-            }, 5000);
-        }
-
-        // 4. NHẬN VÀ XỬ LÝ DỮ LIỆU TỪ ROBOT
-        function onMessageArrived(message) {
-            if (message.destinationName === "robot_mat/data") {
-                const data = JSON.parse(message.payloadString);
-                updateDashboard(data);
-                
-                // Lưu vào bộ nhớ cục bộ
-                localStorage.setItem('vision_buddy_data', JSON.stringify(data));
-
-                // Cập nhật trạng thái Online
-                lastSeenTime = Date.now();
-                const badge = document.getElementById("status_badge");
-                badge.innerHTML = "🟢 Robot Đang Hoạt Động";
-                badge.style.background = "#d5f5e3";
-                badge.style.color = "var(--accent-green)";
-            }
-        }
+            };
+        };
 
         function updateDashboard(data) {
-            if(data.posture !== undefined) document.getElementById("posture").innerText = data.posture;
-            if(data.blink !== undefined) document.getElementById("blink").innerText = data.blink;
-            if(data.rubbing !== undefined) document.getElementById("rubbing").innerText = data.rubbing;
-            if(data.yawn !== undefined) document.getElementById("yawn").innerText = data.yawn;
+            const fields = ["posture", "blink", "rubbing", "yawn", "tilt", "lowlight", "distract", "absence"];
+            fields.forEach(f => { if(data[f] !== undefined) document.getElementById(f).innerText = data[f]; });
+            
+            function safeUpdate(id, val, textId, isPercent) {
+                let el = document.getElementById(id);
+                if(document.activeElement !== el && val !== undefined) {
+                    el.value = val;
+                    if(textId) document.getElementById(textId).innerText = isPercent ? Math.round((val/255)*100) : val;
+                }
+            }
+
+            safeUpdate("brightness", data.bright, "bright_val", true);
+            safeUpdate("volume", data.vol, "vol_val", false); 
+            safeUpdate("ai_light", data.ai_light, "val_light", false);
+            safeUpdate("tof_dist", data.tof_dist, "val_dist", false);
+            safeUpdate("ai_yaw", data.ai_yaw, "val_yaw", false);
+            safeUpdate("ai_roll", data.ai_roll, "val_roll", false);
+            safeUpdate("ai_pos_y", data.ai_pos_y, "val_pos_y", false); 
+            
+            if(data.aud_pos !== undefined) document.getElementById("aud_posture").checked = data.aud_pos;
+            if(data.aud_foc !== undefined) document.getElementById("aud_focus").checked = data.aud_foc;
+            if(data.aud_lig !== undefined) document.getElementById("aud_light").checked = data.aud_lig;
+            if(data.aud_abs !== undefined) document.getElementById("aud_absence").checked = data.aud_abs;
+
+            if(data.wifi0 !== undefined) document.getElementById("w0").innerText = data.wifi0 || "Trống";
+            if(data.wifi1 !== undefined) document.getElementById("w1").innerText = data.wifi1 || "Trống";
+            if(data.wifi2 !== undefined) document.getElementById("w2").innerText = data.wifi2 || "Trống";
         }
 
-        // 5. CÁC HÀM GỬI LỆNH ĐIỀU KHIỂN
         function sendMqttMessage(topic, payloadStr, toastId, toastMsg) {
             if(client.isConnected()) {
                 let message = new Paho.MQTT.Message(payloadStr);
-                message.destinationName = topic;
-                client.send(message);
-                
+                message.destinationName = topic; client.send(message);
                 const toast = document.getElementById(toastId);
-                toast.innerText = toastMsg;
-                setTimeout(() => { toast.innerText = ""; }, 3000);
-            } else {
-                alert("Chưa kết nối được tới máy chủ! Vui lòng đợi.");
-            }
+                toast.innerText = toastMsg; setTimeout(() => { toast.innerText = ""; }, 3000);
+            } else alert("Chưa kết nối máy chủ!");
         }
 
-        function testSpeaker() {
-            sendMqttMessage("robot_mat/control", "TEST_SPEAKER", "toast_timer", "Đã gửi lệnh Test Loa!");
+        // CÁC HÀM ĐIỀU KHIỂN GAME TỪ XA
+        function startQuiz() { sendMqttMessage("robot_mat/control", "START_QUIZ", "toast_game", "Đã bật Game!"); }
+        function stopQuiz() { sendMqttMessage("robot_mat/control", "STOP_QUIZ", "toast_game", "Đã tắt Game!"); }
+        function updateVocab() { 
+            sendMqttMessage("robot_mat/control", "UPDATE_VOCAB", "toast_game", "Đang mở cổng nạp từ vựng..."); 
+            setTimeout(() => { alert("Lệnh đã được gửi! Vui lòng nhìn lên màn hình của Robot để xem địa chỉ IP và hướng dẫn nạp file."); }, 500);
         }
 
-        function setTimer() {
-            let mins = document.getElementById("minutes").value;
-            if (mins > 0) {
-                sendMqttMessage("robot_mat/set_timer", mins.toString(), "toast_timer", "Đã gửi lệnh học " + mins + " phút!");
-            }
+        function testSpeaker() { sendMqttMessage("robot_mat/control", "TEST_SPEAKER", "toast_timer", "Đã gửi lệnh Test Loa!"); }
+        function setVolume(val) { document.getElementById("vol_val").innerText = val; sendMqttMessage("robot_mat/volume", val.toString(), "toast_timer", "Đã chỉnh âm lượng!"); }
+        function setBrightness(val) { document.getElementById("bright_val").innerText = Math.round((val/255)*100); sendMqttMessage("robot_mat/brightness", val.toString(), "toast_timer", "Đã đổi độ sáng!"); }
+        function setTimer() { let mins = document.getElementById("minutes").value; if (mins > 0) sendMqttMessage("robot_mat/set_timer", mins.toString(), "toast_timer", "Đã gửi lệnh học!"); }
+        
+        function setAiConfig() {
+            let payload = JSON.stringify({ 
+                light: parseInt(document.getElementById("ai_light").value), 
+                tof_dist: parseInt(document.getElementById("tof_dist").value),
+                ai_yaw: parseFloat(document.getElementById("ai_yaw").value),
+                ai_roll: parseFloat(document.getElementById("ai_roll").value),
+                ai_pos_y: parseInt(document.getElementById("ai_pos_y").value)
+            });
+            sendMqttMessage("robot_mat/config_ai", payload, "toast_ai", "Đã cập nhật AI!");
+        }
+
+        function setAudioConfig() {
+            let payload = JSON.stringify({
+                pos: document.getElementById("aud_posture").checked,
+                foc: document.getElementById("aud_focus").checked,
+                lig: document.getElementById("aud_light").checked,
+                abs: document.getElementById("aud_absence").checked
+            });
+            sendMqttMessage("robot_mat/config_audio", payload, "toast_audio", "Đã lưu cài đặt Loa!");
         }
 
         function setWifi() {
+            let slot = document.getElementById('wifi_slot').value;
             let ssid = document.getElementById('wifi_ssid').value;
             let pass = document.getElementById('wifi_pass').value;
             if(ssid) {
-                let payload = JSON.stringify({ssid: ssid, pass: pass});
-                sendMqttMessage("robot_mat/config_wifi", payload, "toast_wifi", "Đã gửi cấu hình WiFi mới!");
-                document.getElementById('wifi_ssid').value = "";
-                document.getElementById('wifi_pass').value = "";
-            } else {
-                alert("Vui lòng nhập tên WiFi!");
-            }
+                let payload = JSON.stringify({slot: parseInt(slot), ssid: ssid, pass: pass});
+                sendMqttMessage("robot_mat/config_wifi", payload, "toast_wifi", "Đã lưu mạng: " + ssid);
+                document.getElementById('wifi_ssid').value = ""; document.getElementById('wifi_pass').value = "";
+            } else alert("Vui lòng nhập tên WiFi!");
         }
     </script>
 </body>
